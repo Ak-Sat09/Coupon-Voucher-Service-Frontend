@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { loginUser } from "../services/userService";
-import { setToken } from "../utils/auth";
+import { setSession } from "../utils/auth";
 import { Eye, EyeOff } from "lucide-react";
 
 const PRIMARY = "#0D9488";
@@ -158,7 +158,7 @@ export default function Login() {
       try {
         const res = await loginUser(form);
         if (res.success && res.data) {
-          setToken(res.data);
+          setSession(res.data);
           setMsg({ text: "Signed in. Redirecting...", type: "success" });
           navigate("/coupons");
         } else {

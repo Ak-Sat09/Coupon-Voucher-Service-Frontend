@@ -2,6 +2,16 @@
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
+## Login and sessions
+
+Login goes through the User Service on `https://chronicle-blogs.duckdns.org`. The code is in `src/utils/auth.js`.
+
+- **Two tokens.** Login stores a 15 minute access token and a 7 day refresh token in `localStorage` (`token`, `refreshToken`, `user`).
+- **Stays logged in.** Before a request, an access token that is about to expire is swapped for a new one. If the server still answers 401, the request is refreshed and retried once. Only when the refresh token is also over does the user go back to the login page.
+- **One refresh at a time.** Parallel requests share one refresh, and browser tabs take turns using a Web Lock, because the server treats a refresh token used twice as stolen and ends that login.
+- **Logout.** the account menu in the header has **Log out** and **Log out of all devices**. Both tell the server, so the refresh token can't be reused.
+- **Older server.** If the new login endpoint isn't on the server yet, login falls back to the old one (a single 24 hour token, no refresh).
+
 ## Available Scripts
 
 In the project directory, you can run:

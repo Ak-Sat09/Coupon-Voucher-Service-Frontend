@@ -4,6 +4,7 @@ import {
   getChatMessages,
   getChatSocketUrl,
   getToken,
+  isAccessTokenExpired,
   sendChatMessage,
 } from "./CouponService";
 
@@ -84,6 +85,10 @@ export default function ChatPanel({ chatRoom, title = "Conversation", compact = 
   const sendViaSocket = useCallback((text) => {
     const socket = wsRef.current;
     if (!socket || socket.readyState !== WebSocket.OPEN || !connected) {
+      return false;
+    }
+    // an expired token would be rejected; the HTTP path below refreshes it first
+    if (isAccessTokenExpired(getToken())) {
       return false;
     }
 

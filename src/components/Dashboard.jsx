@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, Bookmark, MessageCircle, Search, Ticket } from "lucide-react";
+import { Bell, Bookmark, LogOut, MessageCircle, Search, Ticket } from "lucide-react";
 import { getCoupons, getExpiringSoon, getSavedCoupons, saveCoupon, unsaveCoupon } from "./CouponService";
+import { getRefreshToken, getUser, isAuthenticated, logout, logoutEverywhere } from "../utils/auth";
 
 const PRIMARY = "#0D9488";
 const cx = (...p) => p.filter(Boolean).join(" ");
@@ -97,14 +98,17 @@ export default function Dashboard() {
           </div>
           <span className="font-['Poppins'] text-[16px] font-bold text-[#18181B]">CouponVault</span>
         </div>
-        <button
-          type="button"
-          className="grid h-9 w-9 place-items-center rounded-full text-[#9291A5] transition hover:bg-[#E7FAF7] hover:text-[#0D9488]"
-          aria-label="Chat"
-          onClick={() => navigate("/chat")}
-        >
-          <MessageCircle size={18} />
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            className="grid h-9 w-9 place-items-center rounded-full text-[#9291A5] transition hover:bg-[#E7FAF7] hover:text-[#0D9488]"
+            aria-label="Chat"
+            onClick={() => navigate("/chat")}
+          >
+            <MessageCircle size={18} />
+          </button>
+          {isAuthenticated() && <AccountMenu onLoggedOut={() => navigate("/login", { replace: true })} />}
+        </div>
       </header>
 
       <main className="mx-auto max-w-[1100px] px-6 py-10 sm:px-10">
@@ -153,6 +157,69 @@ export default function Dashboard() {
           )}
         </div>
       </main>
+    </div>
+  );
+}
+
+function AccountMenu({ onLoggedOut }) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const user = getUser();
+  // only logins made with the new User Service can end every device
+  const canLogoutEverywhere = Boolean(getRefreshToken());
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (event) => event.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [open]);
+
+  const run = async (action) => {
+    setBusy(true);
+    await action();
+    setBusy(false);
+    setOpen(false);
+    onLoggedOut();
+  };
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        className="grid h-9 w-9 place-items-center rounded-full text-[#9291A5] transition hover:bg-[#E7FAF7] hover:text-[#0D9488]"
+        aria-label="Account"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <LogOut size={18} />
+      </button>
+      {open && (
+        <div role="menu" className="absolute right-0 top-11 z-20 w-60 rounded-xl border border-[#DCEFEC] bg-white p-2 shadow-lg">
+          {user?.email && <p className="truncate px-3 py-2 text-[12.5px] text-[#6B6A7B]">{user.email}</p>}
+          <button
+            type="button"
+            role="menuitem"
+            disabled={busy}
+            onClick={() => run(logout)}
+            className="w-full rounded-lg px-3 py-2 text-left text-[13.5px] font-medium text-[#18181B] hover:bg-[#E7FAF7] disabled:opacity-60"
+          >
+            Log out
+          </button>
+          {canLogoutEverywhere && (
+            <button
+              type="button"
+              role="menuitem"
+              disabled={busy}
+              onClick={() => run(logoutEverywhere)}
+              className="w-full rounded-lg px-3 py-2 text-left text-[13.5px] font-medium text-[#B42318] hover:bg-[#FEF3F2] disabled:opacity-60"
+            >
+              Log out of all devices
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
