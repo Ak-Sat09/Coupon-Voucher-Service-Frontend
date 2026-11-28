@@ -10,6 +10,8 @@ Login goes through the User Service on `https://chronicle-blogs.duckdns.org`. Th
 - **Stays logged in.** Before a request, an access token that is about to expire is swapped for a new one. If the server still answers 401, the request is refreshed and retried once. Only when the refresh token is also over does the user go back to the login page.
 - **One refresh at a time.** Parallel requests share one refresh, and browser tabs take turns using a Web Lock, because the server treats a refresh token used twice as stolen and ends that login.
 - **Logout.** the account menu in the header has **Log out** and **Log out of all devices**. Both tell the server, so the refresh token can't be reused.
+- **Other ways in.** "Sign in with a one-time code" (`/login/code`) sends a 6 digit code by email or SMS; the first login also creates the account. "Forgot password?" (`/forgot-password`) emails a reset link that opens `/reset-password`. New accounts get a confirm-email link that opens `/verify-email`; until then a banner offers to send it again.
+- **Google.** "Continue with Google" appears only when the app is built with `REACT_APP_GOOGLE_CLIENT_ID` set (in Vercel: Settings → Environment Variables, then redeploy). It must be the same client id as the server's `USER_GOOGLE_CLIENT_ID`, and this site's address must be listed under **Authorized JavaScript origins** in Google Cloud Console.
 - **Older server.** If the new login endpoint isn't on the server yet, login falls back to the old one (a single 24 hour token, no refresh).
 
 ## Available Scripts

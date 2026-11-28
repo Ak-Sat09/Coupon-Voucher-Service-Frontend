@@ -129,7 +129,7 @@ export async function login(credentials) {
 }
 
 export async function register(user) {
-  const res = await postJson(`${USERS_API}/register`, user);
+  const res = await postJson(`${USERS_API}/register`, { ...user, appUrl: window.location.origin });
   return res.json().catch(() => ({ success: false, message: "Registration failed. Try again." }));
 }
 
@@ -156,4 +156,53 @@ function postJson(url, body) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+}
+
+// ---- account features: email links, one-time codes, Google ----
+
+const appUrl = () => window.location.origin;
+
+async function callUsers(path, body, { withLogin = false } = {}) {
+  const options = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) };
+  try {
+    const res = withLogin ? await authFetch(`${USERS_API}${path}`, options) : await fetch(`${USERS_API}${path}`, options);
+    return await res.json().catch(() => ({ success: false, message: "Something went wrong. Try again." }));
+  } catch {
+    return { success: false, message: "Network error. Check your connection and try again." };
+  }
+}
+
+export const forgotPassword = (email) => callUsers("/auth/password/forgot", { email, appUrl: appUrl() });
+
+export const resetPassword = (token, password) => callUsers("/auth/password/reset", { token, password });
+
+export const resendVerificationEmail = () => callUsers("/auth/verify-email/send", { appUrl: appUrl() }, { withLogin: true });
+
+export async function confirmEmail(token) {
+  const result = await callUsers("/auth/verify-email/confirm", { token });
+  const stored = getUser();
+  if (result.success && stored && stored.id === result.data?.id) {
+    setSession({ user: result.data });
+  }
+  return result;
+}
+
+export const sendLoginCode = (channel, destination) => callUsers("/auth/otp/send", { channel, destination });
+
+export async function verifyLoginCode(channel, destination, code, name) {
+  const result = await callUsers("/auth/otp/verify", { channel, destination, code, name: name || undefined });
+  if (result.success) setSession(result.data);
+  return result;
+}
+
+export async function loginWithGoogle(credential) {
+  const result = await callUsers("/auth/google", { credential });
+  if (result.success) setSession(result.data);
+  return result;
+}
+
+// accounts made with the new login carry emailVerified; old-style logins have no user and see no banner
+export function needsEmailConfirmation() {
+  const user = getUser();
+  return Boolean(user && user.email && user.emailVerified === false);
 }

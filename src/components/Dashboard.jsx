@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Bell, Bookmark, LogOut, MessageCircle, Search, Ticket } from "lucide-react";
 import { getCoupons, getExpiringSoon, getSavedCoupons, saveCoupon, unsaveCoupon } from "./CouponService";
 import { getRefreshToken, getUser, isAuthenticated, logout, logoutEverywhere } from "../utils/auth";
+import { VerifyEmailBanner } from "../pages/AccountPages";
 
 const PRIMARY = "#0D9488";
 const cx = (...p) => p.filter(Boolean).join(" ");
@@ -110,6 +111,7 @@ export default function Dashboard() {
           {isAuthenticated() && <AccountMenu onLoggedOut={() => navigate("/login", { replace: true })} />}
         </div>
       </header>
+      <VerifyEmailBanner />
 
       <main className="mx-auto max-w-[1100px] px-6 py-10 sm:px-10">
         <div className="flex flex-wrap items-end justify-between gap-4">

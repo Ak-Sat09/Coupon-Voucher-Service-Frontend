@@ -9,6 +9,7 @@ import CouponDetail from "./components/CouponDetails";
 import SellerDashboard from "./components/SellerDashboard";
 import RoleSelect from "./components/RoleSelect";
 import TaskSheet from "./pages/TaskSheet";
+import { CodeLoginPage, ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from "./pages/AccountPages";
 
 function App() {
   return (
@@ -21,6 +22,10 @@ function App() {
         {/* Auth */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/login/code" element={<CodeLoginPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
 <Route path="/tasks" element={<TaskSheet />} />
 
         {/* Coupons */}
