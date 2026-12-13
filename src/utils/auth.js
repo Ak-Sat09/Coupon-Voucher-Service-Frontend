@@ -47,6 +47,18 @@ function expiresAt(token) {
   }
 }
 
+export function getCurrentUserId() {
+  const user = getUser();
+  if (user && user.id != null) return Number(user.id);
+  try {
+    const payload = getToken().split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const { userId } = JSON.parse(atob(payload));
+    return userId != null ? Number(userId) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function isAccessTokenExpired(token = getToken()) {
   if (!token) return true;
   const exp = expiresAt(token);
